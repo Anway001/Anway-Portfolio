@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Anway Kharsamble — Backend Developer and AI/ML Enthusiast">
+  <rect width="1200" height="630" fill="#0a0e13"/>
+  <rect x="60" y="60" width="1080" height="510" rx="24" fill="none" stroke="#28364a" stroke-width="2"/>
+  <text x="120" y="220" font-family="monospace" font-size="26" fill="#6ea8fe">BACKEND DEVELOPER · AI/ML ENTHUSIAST</text>
+  <text x="116" y="310" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#e8eef4">Anway Kharsamble</text>
+  <text x="120" y="375" font-family="Arial, sans-serif" font-size="32" fill="#93a4b8">Building intelligent applications</text>
+  <text x="120" y="420" font-family="Arial, sans-serif" font-size="32" fill="#93a4b8">and reliable software systems.</text>
+  <text x="120" y="500" font-family="monospace" font-size="22" fill="#697b90">Node.js · Python · React · Next.js · MongoDB · LLM APIs</text>
+</svg>

@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0e13;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background-color: var(--bg);
+  color: #e8eef4;
+  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(110, 168, 254, 0.28);
+  color: #ffffff;
+}
+
+/* Visible, consistent keyboard focus */
+:focus-visible {
+  outline: 2px solid #6ea8fe;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Subtle blueprint grid used behind hero / learning sections */
+.blueprint {
+  background-image:
+    linear-gradient(rgba(148, 176, 206, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 176, 206, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Gentle pulse for the "currently learning" node diagram */
+@keyframes node-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.node-pulse {
+  animation: node-pulse 2.8s ease-in-out infinite;
+}
+.node-pulse-delay {
+  animation: node-pulse 2.8s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
