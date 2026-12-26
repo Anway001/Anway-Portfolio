@@ -6,9 +6,16 @@ import { ArrowRight, Check, Copy, Download, Github, Linkedin, Mail } from "lucid
 import { profile } from "@/data/portfolio";
 
 const socials = [
-  { label: "GitHub", href: profile.github, Icon: Github },
-  { label: "LinkedIn", href: profile.linkedin, Icon: Linkedin },
-  { label: "Email", href: `mailto:${profile.email}`, Icon: Mail },
+  { label: "GitHub", href: profile.github, Icon: Github, ariaLabel: "Anway Kharsamble on GitHub" },
+  { label: "LinkedIn", href: profile.linkedin, Icon: Linkedin, ariaLabel: "Anway Kharsamble on LinkedIn" },
+  { label: "Email", href: `mailto:${profile.email}`, Icon: Mail, ariaLabel: "Email Anway Kharsamble" },
+];
+
+const meta = [
+  { value: "2026", label: "B.E. Computer Engineering" },
+  { value: "04", label: "Projects built end to end" },
+  { value: "200+", label: "LeetCode problems solved" },
+  { value: "Virar, Maharashtra, India", label: "Based in" },
 ];
 
 const codeLines: Array<{ text: string; tone: string }> = [
@@ -21,7 +28,7 @@ const codeLines: Array<{ text: string; tone: string }> = [
   { text: "const questions = await llm.generate(analysis, role);", tone: "text-accent-soft" },
   { text: "", tone: "" },
   { text: "app.listen(3000, () =>", tone: "text-paper" },
-  { text: "  console.log('Server running'))", tone: "text-paper" },
+  { text: "  console.log('Server running'));", tone: "text-paper" },
 ];
 
 export default function Hero() {
@@ -33,18 +40,18 @@ export default function Hero() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard unavailable — the mailto icon next to it still works */
+      /* clipboard unavailable — the mailto link next to it still works */
     }
   };
   return (
-    <section id="home" className="blueprint relative overflow-hidden pt-16">
+    <section id="home" className="hero-backdrop relative overflow-hidden pt-16">
       <div className="mx-auto grid max-w-shell items-center gap-14 px-5 pb-14 pt-14 sm:px-10 lg:grid-cols-[1.08fr_0.92fr] lg:px-14 lg:pb-20 lg:pt-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-ink-850 px-3.5 py-1.5 text-xs font-medium text-muted">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-ink-850/90 px-3.5 py-1.5 text-xs font-medium text-muted">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -67,11 +74,7 @@ export default function Hero() {
             {profile.headline}
           </p>
           <p className="mt-4 max-w-xl leading-relaxed text-muted">
-            I&rsquo;m a 2026 Computer Engineering graduate passionate about
-            backend engineering, AI-powered applications, and building
-            practical software solutions. I enjoy developing complete
-            applications, integrating intelligent capabilities, and
-            understanding how scalable systems work.
+            {profile.description}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -98,12 +101,12 @@ export default function Hero() {
             </a>
           </div>
 
-          <div className="mt-10 flex items-center gap-3">
-            {socials.map(({ label, href, Icon }) => (
+          <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-4">
+            {socials.map(({ label, href, Icon, ariaLabel }) => (
               <a
                 key={label}
                 href={href}
-                aria-label={`Anway Kharsamble on ${label}`}
+                aria-label={ariaLabel}
                 {...(href.startsWith("http")
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
@@ -112,23 +115,31 @@ export default function Hero() {
                 <Icon size={18} aria-hidden="true" />
               </a>
             ))}
-            <button
-              type="button"
-              onClick={copyEmail}
-              aria-label={copied ? "Email copied" : `Copy email address ${profile.email}`}
-              title="Click to copy"
-              className="ml-2 hidden items-center gap-1.5 text-sm text-faint transition-colors hover:text-accent-soft sm:inline-flex"
-            >
-              {profile.email}
-              {copied ? (
-                <Check size={14} aria-hidden="true" className="text-emerald-400" />
-              ) : (
-                <Copy size={13} aria-hidden="true" className="opacity-60" />
-              )}
-              <span aria-live="polite" className="sr-only">
-                {copied ? "Copied" : ""}
-              </span>
-            </button>
+            <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-line sm:block" />
+            <div className="flex min-w-0 items-center gap-1.5">
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center break-all py-1 text-sm text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent"
+              >
+                {profile.email}
+              </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label={copied ? "Email address copied" : `Copy email address ${profile.email}`}
+                title="Copy email address"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-ink-800 hover:text-accent-soft"
+              >
+                {copied ? (
+                  <Check size={14} aria-hidden="true" className="text-emerald-400" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+                <span aria-live="polite" className="sr-only">
+                  {copied ? "Copied" : ""}
+                </span>
+              </button>
+            </div>
           </div>
         </motion.div>
 
@@ -177,16 +188,19 @@ export default function Hero() {
 
       {/* Editorial meta strip */}
       <div className="border-y border-line bg-ink-900/50">
-        <dl className="mx-auto grid max-w-shell grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 sm:px-10 lg:px-14 lg:grid-cols-4">
-          {[
-            ["2026", "B.E. Computer Engineering"],
-            ["04", "Projects built & deployed"],
-            ["200+", "LeetCode problems solved"],
-            ["19.39\u00B0N · 72.83\u00B0E", "Virar, Maharashtra, India"],
-          ].map(([value, label]) => (
-            <div key={label} className="flex items-baseline gap-3">
+        <dl className="mx-auto grid max-w-shell grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 sm:px-10 lg:grid-cols-4 lg:px-14">
+          {meta.map(({ value, label }) => (
+            <div key={label} className="flex min-w-0 items-baseline gap-3">
               <dt className="sr-only">{label}</dt>
-              <dd className="font-serif text-2xl italic text-accent-soft">{value}</dd>
+              <dd
+                className={`font-serif italic leading-tight text-accent-soft ${
+                  value.length > 14
+                    ? "break-words text-base sm:text-xl"
+                    : "text-2xl"
+                }`}
+              >
+                {value}
+              </dd>
               <dd className="font-mono text-[11px] uppercase leading-snug tracking-[0.14em] text-faint">
                 {label}
               </dd>

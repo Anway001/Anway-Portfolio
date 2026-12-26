@@ -77,7 +77,7 @@ MOCKFRAME = (
     ],
 )
 EDUCOMPANION = (
-    "EduCompanion \u2014 AI-Powered Multimodal Learning System (Final Year Project)",
+    "EduCompanion \u2014 AI-Powered Multimodal Learning System (Academic Project)",
     "React, Python, Flask, MongoDB \u00b7 Aug 2025",
     [
         "Built a full-stack AI education platform that converts PDFs, handwritten/printed notes and scanned documents into interactive study formats (simplified notes, podcasts, videos).",
@@ -109,8 +109,7 @@ def build(variant: str, out: Path) -> None:
     story = []
     story.append(Paragraph("Anway Kharsamble", s_name))
     story.append(Spacer(1, 1))
-    title = ("AI/ML Enthusiast &nbsp;|&nbsp; Backend Developer &nbsp;|&nbsp; Full Stack Developer" if ai
-             else "Backend Developer &nbsp;|&nbsp; AI/ML Enthusiast &nbsp;|&nbsp; Full Stack Developer")
+    title = "Backend Developer &nbsp;|&nbsp; AI/ML Enthusiast"
     story.append(Paragraph(title, s_title))
     story.append(Spacer(1, 1.5))
     story.append(Paragraph(

@@ -1,5 +1,4 @@
 import {
-  Briefcase,
   Code2,
   Download,
   Github,
@@ -39,17 +38,6 @@ const channels = [
     Icon: Github,
     external: true,
   },
-  ...(profile.naukri
-    ? [
-        {
-          label: "Naukri",
-          value: "View my Naukri profile",
-          href: profile.naukri,
-          Icon: Briefcase,
-          external: true,
-        },
-      ]
-    : []),
   ...(profile.leetcode
     ? [
         {
@@ -112,22 +100,35 @@ export default function Contact() {
                 <Github size={16} aria-hidden="true" />
                 View GitHub
               </a>
-              <a
-                href={profile.resumePath}
-                download="anway-kharsamble-resume.pdf"
-                className="inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800 px-4 py-3 text-sm font-medium text-paper transition-colors hover:border-accent hover:text-accent-soft"
-              >
-                <Download size={16} aria-hidden="true" />
-                Download Resume
-              </a>
-              <a
-                href={profile.resumeWebPath}
-                download="anway-kharsamble-web-dev-resume.pdf"
-                className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-paper"
-              >
-                <Download size={16} aria-hidden="true" />
-                Web Dev Resume
-              </a>
+            </div>
+
+            {/* Two resume variants, grouped so the primary download stays obvious. */}
+            <div className="mt-6 rounded-xl border border-line bg-ink-850/70 p-4">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-faint">
+                Resumes
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={profile.resumePath}
+                  download="anway-kharsamble-resume.pdf"
+                  className="inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800 px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:border-accent hover:text-accent-soft"
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Download Resume
+                  <span className="font-mono text-[11px] font-normal text-faint">
+                    AI &amp; Backend · PDF
+                  </span>
+                </a>
+                <a
+                  href={profile.resumeWebPath}
+                  download="anway-kharsamble-web-dev-resume.pdf"
+                  className="inline-flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent"
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Web Dev Resume
+                  <span className="font-mono text-[11px] font-normal text-faint">PDF</span>
+                </a>
+              </div>
             </div>
           </Reveal>
 
@@ -144,16 +145,22 @@ export default function Contact() {
                       {...(external
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
-                      className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-ink-800"
+                      className="group flex items-center gap-4 px-6 py-4 transition-colors hover:bg-ink-800"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-800 text-accent">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-800 text-accent transition-colors group-hover:border-accent/50">
                         <Icon size={18} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
                         <span className="block text-xs uppercase tracking-wide text-faint">
                           {label}
                         </span>
-                        <span className="block truncate text-sm font-medium text-paper">
+                        <span
+                          className={`block break-all text-sm font-medium text-paper transition-colors group-hover:text-accent-soft ${
+                            label === "Email"
+                              ? "underline decoration-line underline-offset-4 group-hover:decoration-accent"
+                              : ""
+                          }`}
+                        >
                           {value}
                         </span>
                       </span>

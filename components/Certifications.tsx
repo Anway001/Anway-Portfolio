@@ -33,15 +33,17 @@ export default function Certifications() {
                 <p className="mt-3 text-sm leading-relaxed text-muted">
                   {cert.note}
                 </p>
-                <a
-                  href={cert.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-accent-soft transition-colors hover:text-paper"
-                >
-                  <ExternalLink size={14} aria-hidden="true" />
-                  View Certificate
-                </a>
+                {cert.link ? (
+                  <a
+                    href={cert.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto inline-flex items-center gap-1.5 self-start py-1.5 text-sm font-medium text-accent-soft transition-colors hover:text-paper"
+                  >
+                    <ExternalLink size={14} aria-hidden="true" />
+                    View Certificate
+                  </a>
+                ) : null}
               </article>
             </Reveal>
           ))}

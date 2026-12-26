@@ -1,4 +1,9 @@
-/** Production URL — set NEXT_PUBLIC_SITE_URL to the real Vercel domain after deploying. */
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://anway-kharsamble-portfolio.vercel.app";
+/**
+ * Canonical production URL (no trailing slash).
+ * Override with NEXT_PUBLIC_SITE_URL in Vercel / local env if the domain changes.
+ */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://anway-portfolio.vercel.app"
+).replace(/\/+$/, "");
+
+export const siteName = "Anway Kharsamble — Portfolio";

@@ -2,15 +2,21 @@
  * Centralised portfolio content.
  * Edit this file to update links, skills and projects — components read from here.
  *
- * Links left as `null` render as a disabled "Coming Soon" label, never a broken link.
- * Add `public/resume/anway-kharsamble-resume.pdf` and the Resume buttons will work.
+ * Links left as `null` are hidden (or rendered as a non-link status label),
+ * never as a broken link. Case-study detail lives in `data/caseStudies.ts`.
  */
 
 export const profile = {
   name: "Anway Kharsamble",
   monogram: "AK",
-  role: "Backend Developer | AI/ML Enthusiast | Full Stack Developer",
+  role: "Backend Developer | AI/ML Enthusiast",
   headline: "Building intelligent applications and reliable software systems.",
+  /** Exact supporting copy used in the hero. */
+  description:
+    "I build backend systems and AI-powered applications, focusing on practical engineering, scalable APIs, and intelligent software solutions.",
+  /** Exact meta description used on the homepage. */
+  metaDescription:
+    "Explore Anway Kharsamble's developer portfolio featuring backend engineering, Node.js, MERN stack applications, AI-powered projects, and software development.",
   location: "Virar, Maharashtra, India",
   graduationYear: 2026,
   email: "anwaykharsamble@gmail.com",
@@ -18,10 +24,10 @@ export const profile = {
   phoneHref: "tel:+919763149957",
   github: "https://github.com/Anway001",
   linkedin: "https://www.linkedin.com/in/anway-kharsamble001",
-  // TODO: replace with real profile URLs, or leave null to hide / show as coming soon.
-  naukri: "https://www.naukri.com/mnjuser/profile?id=&altresid" as string | null,
   leetcode: "https://leetcode.com/u/anwaykharsamble/" as string | null,
-  /** Default resume download (AI-focused version). */
+  /** Hidden until a public, shareable Naukri profile URL is available. */
+  naukri: null as string | null,
+  /** Default resume download (AI & backend focused version). */
   resumePath: "/resume/anway-kharsamble-resume.pdf",
   /** Alternative web-dev resume, offered in the Contact section. */
   resumeWebPath: "/resume/anway-kharsamble-web-dev-resume.pdf",
@@ -93,8 +99,14 @@ export const skillGroups: SkillGroup[] = [
 
 export type ProjectCategory = "ai" | "fullstack";
 
+export type ProjectSlug =
+  | "mockframe"
+  | "educompanion"
+  | "reelcart"
+  | "indianmademart";
+
 export type Project = {
-  id: string;
+  id: ProjectSlug;
   index: string;
   name: string;
   title: string;
@@ -111,6 +123,8 @@ export type Project = {
   github: string | null;
   backend?: string | null;
   badges?: string[];
+  /** Non-link status shown when no live demo is available (e.g. academic project). */
+  statusLabel?: string;
 };
 
 export const projects: Project[] = [
@@ -120,29 +134,30 @@ export const projects: Project[] = [
     name: "MockFrame",
     title: "MockFrame – AI Mock Interviewer",
     description:
-      "An AI-powered interview preparation platform designed to help candidates practice interviews through resume-based analysis, role-specific questions, interview simulations, and intelligent feedback.",
+      "An AI mock interview platform that parses your resume, generates role-specific questions with adaptive follow-ups, evaluates each answer, and produces a rubric-based scorecard with exportable reports.",
     category: "ai",
     categoryLabel: "AI & Machine Learning",
     technologies: [
       "Python",
       "Streamlit",
-      "Groq LLM API",
-      "Beyond Presence",
+      "Groq API",
       "Pydantic",
       "pypdf / python-docx",
       "SQLite",
       "ReportLab",
+      "Beyond Presence",
     ],
     features: [
-      "Resume upload and parsing (PDF/DOCX) with in-memory extraction",
-      "Role-specific, adaptive AI-generated interview questions and follow-ups",
+      "Resume upload and in-memory parsing for PDF and DOCX files",
+      "Role- and JD-grounded questions with adaptive follow-ups",
       "Text interview mode with answer-by-answer evaluation",
-      "Optional video avatar interview mode (Beyond Presence) with transcript capture",
-      "AI scorecard with rubric scores, strengths, gaps and next actions",
-      "Accounts, interview history, and downloadable report export",
+      "Rubric scorecard: technical depth, resume alignment, structure, clarity",
+      "Optional video-avatar mode (Beyond Presence) with transcript capture",
+      "Accounts, interview history, and PDF / Markdown / JSON report export",
     ],
     image: "/images/projects/mockframe.jpg",
-    imageAlt: "MockFrame landing page — free AI mock interview practice built around your resume, with text and video avatar modes",
+    imageAlt:
+      "MockFrame landing page — free AI mock interview practice built around your resume, with text and video avatar modes",
     liveDemo: "https://anway-mockframe.streamlit.app/",
     github: "https://github.com/Anway001/mockframe-ai-interviewer",
     badges: ["Latest Project", "Live Demo"],
@@ -153,31 +168,36 @@ export const projects: Project[] = [
     name: "EduCompanion",
     title: "EduCompanion – AI-Powered Multimodal Learning System",
     description:
-      "An AI-powered multimodal learning platform designed to simplify educational material and transform learning content into accessible audio and visual learning experiences.",
+      "An academic AI learning platform that turns PDFs, notes, scanned pages and YouTube content into simplified summaries, podcast-style audio, and visual explanations.",
     category: "ai",
     categoryLabel: "AI & Machine Learning",
     technologies: [
       "Python",
       "Flask",
       "React",
-      "OCR (pytesseract)",
-      "NLP (spaCy / NLTK)",
-      "gTTS",
-      "YouTube Transcript API",
+      "MongoDB",
+      "JWT",
+      "EasyOCR",
+      "PyMuPDF",
+      "Transformers",
+      "Ollama",
+      "pyttsx3",
     ],
     features: [
-      "Document text extraction and OCR-based content processing",
-      "AI-powered note simplification",
-      "Text-to-speech and podcast-style audio generation",
-      "Educational visual generation from learning content",
-      "AI-powered learning assistance",
-      "YouTube content summarization",
+      "PDF text extraction and OCR for scanned or handwritten notes",
+      "Note simplification with a local Ollama LLM",
+      "NLP summarization with a DistilBART pipeline",
+      "Podcast-style audio generation from study material",
+      "Educational visuals and text-to-animation MP4 output",
+      "JWT accounts and saved podcasts / videos in MongoDB",
     ],
     image: "/images/projects/educompanion.jpg",
-    imageAlt: "EduCompanion interface — generate podcasts, videos and notes from study material with AI assistance",
+    imageAlt:
+      "EduCompanion interface — generate podcasts, videos and notes from study material with AI assistance",
     liveDemo: null,
     github: "https://github.com/Anway001/Educompanion",
-    badges: ["AI Project"],
+    badges: ["Academic Project"],
+    statusLabel: "Academic Project | Source Code Available",
   },
   {
     id: "reelcart",
@@ -185,7 +205,7 @@ export const projects: Project[] = [
     name: "ReelCart",
     title: "ReelCart – Food Discovery and Ordering Platform",
     description:
-      "A full-stack food discovery and ordering application inspired by modern food delivery platforms, combining short-form food discovery experiences with ordering functionality.",
+      "A full-stack food discovery and ordering platform that pairs short-form food reels with likes, saves, comments, a partner dashboard, cart and order management.",
     category: "fullstack",
     categoryLabel: "Backend & Full-Stack Development",
     technologies: [
@@ -194,19 +214,22 @@ export const projects: Project[] = [
       "Node.js",
       "Express.js",
       "MongoDB",
+      "Mongoose",
       "JWT",
       "ImageKit",
+      "Multer",
     ],
     features: [
-      "User and food partner authentication with JWT (HttpOnly cookies)",
-      "Food reels with autoplay and infinite scrolling",
-      "Likes, saves, comments, and sharing",
-      "Food partner dashboard",
-      "Order management",
-      "Inventory management",
+      "User and food-partner auth with JWT in HttpOnly cookies",
+      "Vertical food reel feed with autoplay and infinite scroll",
+      "Likes, saves, comments, shares and follows",
+      "Food partner dashboard for reels and order status",
+      "Cart, checkout and cash-on-delivery orders",
+      "Atomic inventory decrements on order creation",
     ],
     image: "/images/projects/reelcart.jpg",
-    imageAlt: "ReelCart mobile app — a vertical food reel with like, comment, save, add to cart and share actions",
+    imageAlt:
+      "ReelCart mobile app — a vertical food reel with like, comment, save, add to cart and share actions",
     imageFit: "contain",
     liveDemo: "https://reel-cart.vercel.app",
     github: "https://github.com/Anway001/ReelCart",
@@ -219,22 +242,35 @@ export const projects: Project[] = [
     name: "IndianMadeMart",
     title: "IndianMadeMart – E-commerce Marketplace",
     description:
-      "A MERN-based e-commerce marketplace designed to help local artisans and small businesses showcase and sell their products online.",
+      "A MERN e-commerce marketplace that helps local artisans and small businesses showcase and sell products online, with a shopper storefront and admin dashboard.",
     category: "fullstack",
     categoryLabel: "Backend & Full-Stack Development",
-    technologies: ["React", "Vite", "Node.js", "Express.js", "MongoDB", "JWT", "Multer"],
+    technologies: [
+      "React",
+      "Vite",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Mongoose",
+      "JWT",
+      "Joi",
+      "Multer",
+      "bcrypt",
+    ],
     features: [
-      "User and administrator authentication",
-      "Role-based authorization",
-      "Product categories and product management",
-      "Shopping cart",
-      "Order management",
-      "Image uploads",
+      "User sign-up and login with JWT auth and bcrypt hashing",
+      "Role-separated shopper storefront and admin dashboard",
+      "Product catalog with category-based routes",
+      "Product management with Multer image uploads",
+      "Cart and order data models backed by MongoDB",
+      "Joi request validation and allowlisted CORS",
     ],
     image: "/images/projects/indianmademart.jpg",
-    imageAlt: "IndianMadeMart storefront — celebrate Indian craftsmanship, with locally made products from artisans across India",
+    imageAlt:
+      "IndianMadeMart storefront — celebrate Indian craftsmanship, with locally made products from artisans across India",
     liveDemo: "https://indian-made-mart-adt2.vercel.app",
     github: "https://github.com/Anway001/Indian_made_mart-",
+    backend: "https://indian-made-mart.onrender.com/",
     badges: ["Live Demo"],
   },
 ];
@@ -323,6 +359,7 @@ export const certifications = [
     issuer: "TCS iON",
     date: null as string | null,
     note: "Artificial intelligence certification from TCS iON.",
-    link: "https://drive.google.com/file/d/1QATgKJMgeyZqHQvRQZZjGa_KNT3ZbhMU/view?usp=drive_link",
+    /** Drive link returned 401 (not public) — add the public share link when available. */
+    link: null as string | null,
   },
 ] as const;

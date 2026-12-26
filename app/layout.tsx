@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/data/portfolio";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -25,13 +25,22 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const title = "Anway Kharsamble | Backend Developer & AI/ML Enthusiast";
-const description =
-  "Explore the portfolio of Anway Kharsamble, a 2026 Computer Engineering graduate building backend systems, full-stack applications, and AI-powered projects.";
+const description = profile.metaDescription;
+const ogImage = {
+  url: "/images/og-cover.png",
+  width: 1200,
+  height: 630,
+  alt: "Anway Kharsamble — Backend Developer and AI/ML Enthusiast",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title,
+  title: {
+    default: title,
+    template: "%s",
+  },
   description,
+  applicationName: siteName,
   keywords: [
     "Anway Kharsamble",
     "Anway Kharsamble Portfolio",
@@ -45,35 +54,35 @@ export const metadata: Metadata = {
     "Full Stack Developer",
     "Software Engineer Portfolio",
   ],
-  authors: [{ name: "Anway Kharsamble", url: siteUrl }],
-  creator: "Anway Kharsamble",
+  authors: [{ name: profile.name, url: siteUrl }],
+  creator: profile.name,
+  publisher: profile.name,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: siteUrl,
-    siteName: "Anway Kharsamble — Portfolio",
+    url: `${siteUrl}/`,
+    siteName,
     title,
     description,
-    images: [
-      {
-        url: "/images/og-cover.svg",
-        width: 1200,
-        height: 630,
-        alt: "Anway Kharsamble — Backend Developer and AI/ML Enthusiast",
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/images/og-cover.svg"],
+    images: [ogImage.url],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION }
@@ -83,17 +92,22 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0e13",
+  themeColor: "#080d18",
 };
 
+const sameAs = [profile.github, profile.linkedin, profile.leetcode, profile.naukri].filter(
+  (value): value is string => Boolean(value),
+);
+
 const personJsonLd = {
-  "@context": "https://schema.org",
   "@type": "Person",
-  name: "Anway Kharsamble",
-  url: siteUrl,
+  "@id": `${siteUrl}/#person`,
+  name: profile.name,
+  url: `${siteUrl}/`,
+  image: `${siteUrl}/images/og-cover.png`,
   email: `mailto:${profile.email}`,
   telephone: profile.phone,
-  jobTitle: "Backend Developer | AI/ML Enthusiast | Full Stack Developer",
+  jobTitle: profile.role,
   description,
   address: {
     "@type": "PostalAddress",
@@ -111,17 +125,32 @@ const personJsonLd = {
     "Express.js",
     "REST APIs",
     "MongoDB",
+    "Mongoose",
     "React",
     "Next.js",
     "Python",
+    "Flask",
     "Artificial Intelligence",
     "Machine Learning",
     "Large Language Models",
     "System Design",
   ],
-  sameAs: [profile.github, profile.linkedin, profile.leetcode, profile.naukri].filter(
-    Boolean,
-  ),
+  sameAs,
+};
+
+const websiteJsonLd = {
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  url: `${siteUrl}/`,
+  name: siteName,
+  description,
+  inLanguage: "en",
+  publisher: { "@id": `${siteUrl}/#person` },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [personJsonLd, websiteJsonLd],
 };
 
 export default function RootLayout({
@@ -132,10 +161,10 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
     >
-      <body className="blueprint bg-ink-950 font-sans text-paper">
+      <body className="bg-ink-950 font-sans text-paper">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <a
           href="#main"

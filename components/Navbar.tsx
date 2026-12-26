@@ -5,7 +5,11 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { Download, Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 
-export default function Navbar() {
+/**
+ * `linkPrefix` lets the same navbar work on the homepage (hash links)
+ * and on sub-pages such as project case studies ("/#about").
+ */
+export default function Navbar({ linkPrefix = "" }: { linkPrefix?: string }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -17,6 +21,8 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const linkFor = (hash: string) => `${linkPrefix}${hash}`;
 
   return (
     <header
@@ -36,7 +42,7 @@ export default function Navbar() {
         className="mx-auto flex h-16 max-w-shell items-center justify-between px-5 sm:px-10 lg:px-14"
       >
         <a
-          href="#home"
+          href={linkFor("#home")}
           className="flex items-center gap-3"
           aria-label="Anway Kharsamble — back to top"
         >
@@ -55,7 +61,7 @@ export default function Navbar() {
           {navItems.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={linkFor(item.href)}
               className="text-sm text-muted transition-colors hover:text-paper"
             >
               {item.label}
@@ -91,7 +97,7 @@ export default function Navbar() {
           {navItems.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={linkFor(item.href)}
               onClick={() => setOpen(false)}
               className="block border-b border-line/60 py-3 text-[15px] text-paper last:border-0"
             >
@@ -101,6 +107,7 @@ export default function Navbar() {
           <a
             href={profile.resumePath}
             download="anway-kharsamble-resume.pdf"
+            onClick={() => setOpen(false)}
             className="mt-4 inline-flex items-center gap-2 rounded-md bg-accent-strong px-4 py-2.5 text-sm font-semibold text-white"
           >
             <Download size={15} aria-hidden="true" />

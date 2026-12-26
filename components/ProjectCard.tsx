@@ -1,23 +1,14 @@
 import Image from "next/image";
-import { Check, ExternalLink, Github, Server } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, ExternalLink, Github, Server } from "lucide-react";
 import type { Project } from "@/data/portfolio";
-
-function ComingSoon() {
-  return (
-    <span
-      className="inline-flex cursor-not-allowed items-center gap-2 text-sm text-faint"
-      aria-disabled="true"
-      title="Link will be added once the project is published"
-    >
-      Coming Soon
-    </span>
-  );
-}
 
 export default function ProjectCard({ project }: { project: Project }) {
   const featured = project.id === "mockframe";
   const visibleFeatures = featured ? project.features : project.features.slice(0, 4);
   const hiddenCount = project.features.length - visibleFeatures.length;
+  const caseStudyHref = `/projects/${project.id}`;
+
   return (
     <article
       className={`group flex h-full overflow-hidden rounded-xl border border-line bg-ink-850 transition-colors hover:border-ink-600 ${
@@ -31,11 +22,13 @@ export default function ProjectCard({ project }: { project: Project }) {
             : "relative aspect-[16/9] overflow-hidden border-b border-line bg-ink-800"
         }
       >
+        {/* Screenshots are small, pre-sized local assets; serving them directly
+            avoids any runtime dependency on the Next.js image optimizer. */}
         <Image
           src={project.image}
           alt={project.imageAlt}
           fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          unoptimized
           className={`transition-transform duration-500 group-hover:scale-[1.03] ${
             project.imageFit === "contain" ? "object-contain" : "object-cover"
           }`}
@@ -59,11 +52,25 @@ export default function ProjectCard({ project }: { project: Project }) {
           {project.index} · {project.categoryLabel}
         </p>
         <h3 className="mt-1.5 text-[17px] font-semibold leading-snug text-paper">
-          {project.title}
+          <Link
+            href={caseStudyHref}
+            className="inline-block py-0.5 transition-colors hover:text-accent-soft"
+          >
+            {project.title}
+          </Link>
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {project.description}
         </p>
+        {project.statusLabel ? (
+          <p className="mt-2.5 inline-flex items-start gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-accent-soft">
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+            />
+            {project.statusLabel}
+          </p>
+        ) : null}
 
         <ul
           className={
@@ -88,7 +95,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         </ul>
         {hiddenCount > 0 ? (
           <p className="mt-2 font-mono text-[11px] text-faint">
-            + {hiddenCount} more features on GitHub
+            + {hiddenCount} more in the case study
           </p>
         ) : null}
 
@@ -103,42 +110,45 @@ export default function ProjectCard({ project }: { project: Project }) {
           ))}
         </ul>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 pt-5">
+          <Link
+            href={caseStudyHref}
+            className="inline-flex items-center gap-1.5 rounded-md border border-accent/40 bg-accent-strong/15 px-3 py-1.5 text-sm font-medium text-accent-soft transition-colors hover:border-accent hover:bg-accent-strong hover:text-white"
+          >
+            View case study
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           {project.liveDemo ? (
             <a
               href={project.liveDemo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft transition-colors hover:text-paper"
+              className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-accent-soft transition-colors hover:text-paper"
             >
               <ExternalLink size={15} aria-hidden="true" />
               Live Demo
             </a>
-          ) : (
-            <ComingSoon />
-          )}
+          ) : null}
           {project.github ? (
             <a
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-paper"
+              className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-muted transition-colors hover:text-paper"
             >
               <Github size={15} aria-hidden="true" />
-              GitHub
+              Source Code
             </a>
-          ) : (
-            <ComingSoon />
-          )}
+          ) : null}
           {project.backend ? (
             <a
               href={project.backend}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-paper"
+              className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-muted transition-colors hover:text-paper"
             >
               <Server size={15} aria-hidden="true" />
-              Backend
+              Backend API
             </a>
           ) : null}
         </div>

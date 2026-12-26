@@ -1,8 +1,28 @@
 # Anway Kharsamble — Portfolio
 
 Production portfolio for **Anway Kharsamble** (Backend Developer | AI/ML
-Enthusiast | Full Stack Developer), built with Next.js (App Router),
-TypeScript, Tailwind CSS, Lucide icons, and restrained Framer Motion reveals.
+Enthusiast), built with Next.js (App Router), TypeScript, Tailwind CSS,
+Lucide icons and restrained Framer Motion reveals.
+
+Live site: https://anway-portfolio.vercel.app/
+
+## What is in here
+
+- **Homepage** — hero, about, skills, projects, interests, system design
+  learning notes, education, certifications and contact.
+- **Project case studies** — one statically generated page per project at
+  `/projects/[slug]` (MockFrame, EduCompanion, ReelCart, IndianMadeMart),
+  each covering problem, solution, architecture, technologies, key
+  engineering decisions, challenges and fixes, contribution and links.
+- **Technical SEO** — canonical URLs, exact title/description, 1200×630 PNG
+  Open Graph / Twitter image, `sitemap.xml`, `robots.txt`, `favicon.ico`,
+  `icon.svg`, `apple-icon.png`, and JSON-LD (`Person`, `WebSite`,
+  `BreadcrumbList`, `CreativeWork`).
+- **Working contact links** — every displayed email is a `mailto:` link;
+  resumes, GitHub, LinkedIn and project links are verified and use safe
+  external-link attributes. Links that cannot work publicly (the truncated
+  Naukri profile and the not-public TCS iON credential) are hidden rather than
+  shown broken.
 
 ## Run locally
 
@@ -16,106 +36,107 @@ npm run dev        # http://localhost:3000
 ```bash
 npm run lint       # ESLint (next/core-web-vitals)
 npm run typecheck  # tsc --noEmit
-npm run build      # production build (verified passing)
+npm run build      # production build
 npm start          # serve the production build
 ```
 
 ## Project structure
 
 ```
-app/            layout.tsx (metadata, JSON-LD), page.tsx, globals.css,
-                sitemap.ts, robots.ts, icon.svg
-components/     Navbar, Hero, About, Skills, Projects, ProjectCard,
-                Interests, SystemDesign, Education, Certifications,
-                Contact, Footer, Reveal, SectionHeading
-data/portfolio.ts   All content: profile, skills, projects, interests,
-                    education, certifications (edit here, not in components)
-lib/site.ts     Site URL (NEXT_PUBLIC_SITE_URL)
-public/images/projects/   Real project screenshots (mockframe/educompanion/
-                            reelcart/indianmademart .jpg) + og-cover.svg
-public/resume/  anway-kharsamble-resume.pdf (added — download buttons work)
+app/
+  layout.tsx              metadata, fonts, Person + WebSite JSON-LD
+  page.tsx                homepage
+  projects/[slug]/page.tsx  static case-study pages + per-page metadata/JSON-LD
+  not-found.tsx           branded 404
+  globals.css             deep-navy theme + subtle radial atmosphere
+  sitemap.ts              / + all project case studies
+  robots.ts               crawl rules + sitemap URL
+  favicon.ico, icon.svg, apple-icon.png
+components/               Navbar (hash links or /# links), Hero, About, Skills,
+                          Projects, ProjectCard, Interests, SystemDesign,
+                          Education, Certifications, Contact, Footer, etc.
+data/portfolio.ts         profile, skills, project cards, education, certifications
+data/caseStudies.ts       full case-study content for each project
+lib/site.ts               canonical site URL (NEXT_PUBLIC_SITE_URL)
+public/images/            og-cover.png + project screenshots
+public/resume/            generated one-page resume PDFs
+scripts/
+  generate_resume.py      regenerates both resume PDF variants (needs reportlab)
+  generate_brand_assets.py  regenerates og-cover.png, favicon.ico, apple-icon.png (needs Pillow)
 ```
+
+## Editing content
+
+- **Profile, skills, cards, contact details:** `data/portfolio.ts`.
+- **Case studies:** `data/caseStudies.ts` (keyed by project slug).
+- **Project links/labels:** the `projects` array in `data/portfolio.ts`.
+  Projects without a live demo use `liveDemo: null` and a `statusLabel`
+  (EduCompanion shows “Academic Project | Source Code Available”).
+- **Resumes:** edit `scripts/generate_resume.py`, then run it with a Python
+  that has ReportLab (for example
+  `D:\Projects\AI_INterviwer\.venv\Scripts\python.exe scripts\generate_resume.py`).
+  Outputs: `public/resume/anway-kharsamble-resume.pdf` (default AI/backend
+  variant) and `public/resume/anway-kharsamble-web-dev-resume.pdf`.
+- **OG image / favicons:** edit `scripts/generate_brand_assets.py`, then run
+  it with a Python that has Pillow.
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repository.
-2. In [Vercel](https://vercel.com/new), import the repository
-   (framework preset: Next.js — no custom settings needed).
-3. Add environment variable `NEXT_PUBLIC_SITE_URL=https://<your-domain>`
-   (no trailing slash), then deploy.
-4. After the first deploy, update `NEXT_PUBLIC_SITE_URL` to the real
-   production/custom domain and redeploy — canonical, Open Graph,
-   sitemap and robots all read from it.
+1. Import the repository in [Vercel](https://vercel.com/new) (framework
+   preset: Next.js — no custom settings needed).
+2. Set `NEXT_PUBLIC_SITE_URL=https://anway-portfolio.vercel.app` (no trailing
+   slash) for Production and Preview as appropriate, then deploy. The
+   canonical URL, Open Graph URLs, sitemap and robots all read from it.
+3. Optional: set `NEXT_PUBLIC_GOOGLE_VERIFICATION` to the Search Console
+   HTML-tag token if you verify that way.
+4. After deploying, submit `https://anway-portfolio.vercel.app/sitemap.xml`
+   in Google Search Console. No specific ranking is guaranteed.
 
-## Google Search Console
+## Notes / follow-ups
 
-1. Add the production domain as a URL-prefix property (or Domain property).
-2. Verify by DNS TXT record (recommended), or set
-   `NEXT_PUBLIC_GOOGLE_VERIFICATION=<token>` in Vercel and redeploy
-   (emits the `google-site-verification` meta tag).
-3. In Search Console → Sitemaps, submit `sitemap.xml`.
-4. Request indexing for `/` to speed up discovery.
-
-Target searches are covered by the title/metadata: *Anway Kharsamble*,
-*Anway Kharsamble Portfolio*, *Anway Kharsamble Backend Developer*,
-*Anway Kharsamble AI ML*, *Anway Kharsamble Software Engineer*.
-
-## Checklist
-
-Done:
-- [x] **Resume PDF** — `public/resume/anway-kharsamble-resume.pdf` added;
-  all download buttons work.
-- [x] **Real project screenshots** — in `public/images/projects/`
-  (ReelCart's vertical mobile screenshot is shown full-frame with
-  `object-contain` so its like/save/cart UI stays visible).
-- [x] **EduCompanion GitHub** — https://github.com/Anway001/Educompanion
-  (live demo still “Coming Soon” — add `liveDemo` in `data/portfolio.ts`
-  if one exists).
-- [x] **LeetCode** — https://leetcode.com/u/anwaykharsamble/
-- [x] **Naukri** — added as provided (see warning below).
-- [x] **CGPA 8.3** (from the newer resume) in the Education card and resume.
-  ⚠️ The older resume said 8.01 — confirm which is correct.
-- [x] **LinkedIn fixed** — `linkedin.com/in/anway-kharsamble001` (with hyphen)
-  everywhere, per Anway (the non-hyphen URL didn't work).
-- [x] **Certificate links added** to the portfolio Certifications section
-  (EDBA + Tech Ustaad + TCS iON AI, via Google Drive). The resume PDF lists
-  the certificates by name/date only — LinkedIn carries the full list.
-- [x] **Resume restructured** — `scripts/generate_resume.py` regenerates
-  `public/resume/anway-kharsamble-resume.pdf` (one page, Backend/AI/ML
-  positioning, MockFrame added as latest project, correct LinkedIn).
-  Previous PDF kept as `resume-backup-v1.pdf` in the project root.
-
-Still needed / please double-check:
-- [ ] **EduCompanion screenshot name:** the screenshot greets
-  “vishal kharsamble”, not Anway. Retake it while logged in as Anway and
-  replace `public/images/projects/educompanion.jpg` — recruiters will notice.
-- [ ] **Naukri URL looks truncated:** `…/profile?id=&altresid` has an empty
-  `id`. It returns HTTP 200 but may redirect to a login page for visitors.
-  Paste the full “share profile” link from Naukri into `profile.naukri`
-  in `data/portfolio.ts` to be safe.
-- [ ] **IndianMadeMart backend URL:** not verified from project config, so
-  no backend button is shown. Add `backend: "…"` in `data/portfolio.ts`
-  if a deployed backend exists.
-- [ ] **ReelCart backend:** `zomato-1-jfo3.onrender.com` timed out during
-  verification (likely a free-tier cold start) — confirm it wakes/spins up.
-- [ ] **CGPA conflict:** older resume says 8.01, newer says 8.3 — portfolio
-  and new resume use **8.3**. Tell me if 8.01 was the right one.
-- [ ] **TCS iON date:** add the month/year to its certification card in
-  `data/portfolio.ts` when handy.
-- [ ] **Production domain:** set `NEXT_PUBLIC_SITE_URL` in Vercel.
+- **Vercel env var:** make sure the Vercel project uses
+  `https://anway-portfolio.vercel.app` (the previous value pointed at a
+  different, 404 domain), or simply leave it unset to use the code default.
+- **Naukri:** hidden until a public share profile URL is available (the old
+  `…/profile?id=&altresid` link was truncated and redirected to login).
+- **EduCompanion screenshot:** the screenshot currently greets a different
+  name — retake it while signed in as Anway and replace
+  `public/images/projects/educompanion.jpg`.
+- **CGPA:** portfolio and resumes use **8.3** (from the newer resume); the
+  older resume said 8.01 — confirm which is correct.
+- **TCS iON certification:** the month/year is missing and the Drive credential
+  link returned HTTP 401 (not publicly shared), so the link is hidden until it
+  is shared publicly — then set `date` and `link` in `data/portfolio.ts`.
+- **IndianMadeMart:** case-study wording follows the project brief
+  (admin dashboard, cart/order models, role-separated areas). Double-check
+  the deployed backend/repo before interviews.
+- **ReelCart backend:** `zomato-1-jfo3.onrender.com` responds but may take a
+  moment to wake on Render's free tier.
+- **Deployment caching:** if static assets ever fail with TLS or
+  `ChunkLoadError`, redeploy/clear the Vercel build cache first — those
+  errors usually come from stale deployment references or transient host
+  issues, not from the app bundle.
+- **Project screenshots** are served directly from `public/images/projects/`
+  (`unoptimized` on `next/image`). They are already small, pre-sized local
+  JPEGs; bypassing `/_next/image` avoids optimizer cold starts and any
+  optimizer stall leaving a card image blank.
 
 ## Verified project facts
 
-- **MockFrame** (inspected from the GitHub repo + local source):
-  Python, Streamlit, Groq LLM API, optional Beyond Presence video avatar,
-  Pydantic, pypdf/python-docx resume parsing, SQLite, ReportLab exports.
-  Live: https://anway-mockframe.streamlit.app/ (HTTP 200).
-- **EduCompanion** (inspected from local source): Python/Flask backend
-  (OCR via pytesseract, spaCy/NLTK, gTTS, YouTube transcript tooling),
-  React UI.
-- **ReelCart** (inspected: `Zomato_clone` → remote `Anway001/ReelCart`):
-  React + Vite, Express, MongoDB/Mongoose, JWT, ImageKit.
-  Live: https://reel-cart.vercel.app (HTTP 200).
-- **IndianMadeMart** (inspected: local remote `Anway001/Indian_made_mart-`):
-  React + Vite, Express, MongoDB/Mongoose, JWT, Multer.
-  Live: https://indian-made-mart-adt2.vercel.app (HTTP 200).
+- **MockFrame** — Python, Streamlit, Groq LLM API, Pydantic, pypdf /
+  python-docx in-memory resume parsing, SQLite accounts/history, ReportLab
+  export, optional Beyond Presence video avatar.
+  Live: https://anway-mockframe.streamlit.app/
+- **EduCompanion** — Flask backend with blueprints, React 19 UI, MongoDB,
+  Flask-JWT-Extended, bcrypt, EasyOCR/pytesseract, PyMuPDF/PyPDF2,
+  Transformers (DistilBART), Ollama, pyttsx3/pydub, text-to-animation
+  pipeline. Source only (no live demo).
+- **ReelCart** — React 19 + Vite, Express 5, MongoDB/Mongoose, JWT in
+  HttpOnly cookies, ImageKit uploads, batched feed enrichment, atomic
+  inventory decrements.
+  Live: https://reel-cart.vercel.app/ · API: https://zomato-1-jfo3.onrender.com
+- **IndianMadeMart** — React + Vite, Express, MongoDB/Mongoose, JWT + bcrypt,
+  Joi validation, Multer uploads served from `ImagesBackend`, product,
+  category, cart and order models.
+  Live: https://indian-made-mart-adt2.vercel.app/ ·
+  API: https://indian-made-mart.onrender.com/

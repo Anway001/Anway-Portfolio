@@ -26,7 +26,7 @@ export default function Projects() {
           eyebrow="Featured Projects"
           index="03"
           title="Things I've Built"
-          description="Two AI applications and two full-stack platforms — built end to end, from APIs and databases to the interface."
+          description="Two AI applications and two full-stack platforms — built end to end, from APIs and databases to the interface. Each card links to a full case study covering the problem, architecture, key decisions and challenges."
         />
 
         <Reveal>
