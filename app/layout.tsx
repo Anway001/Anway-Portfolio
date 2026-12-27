@@ -111,7 +111,7 @@ const personJsonLd = {
   description,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Virar",
+    addressLocality: "Mumbai",
     addressRegion: "Maharashtra",
     addressCountry: "IN",
   },

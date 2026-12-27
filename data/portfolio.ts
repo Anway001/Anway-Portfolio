@@ -17,7 +17,7 @@ export const profile = {
   /** Exact meta description used on the homepage. */
   metaDescription:
     "Explore Anway Kharsamble's developer portfolio featuring backend engineering, Node.js, MERN stack applications, AI-powered projects, and software development.",
-  location: "Virar, Maharashtra, India",
+  location: "Mumbai, Maharashtra, India",
   graduationYear: 2026,
   email: "anwaykharsamble@gmail.com",
   phone: "+91 9763149957",

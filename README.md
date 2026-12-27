@@ -103,8 +103,14 @@ scripts/
   owner-supplied `resume_anway.pdf` for now (replacement is planned). It still
   says “Full Stack Developer”, “CGPA - 8.01”, “Mumbai, Maharashtra 401303” and
   “EduCompanion (Final Year Project)”, which differ from the site (Backend
-  Developer | AI/ML Enthusiast, 8.3, Virar, Maharashtra, India, 2026 graduate).
+  Developer | AI/ML Enthusiast, 8.3, Mumbai, Maharashtra, India, 2026 graduate).
   Overwrite the PDF when the revised resume is ready.
+- **Location privacy:** the site intentionally shows only the city-level
+  location `Mumbai, Maharashtra, India` (`profile.location`, the hero meta
+  strip, the contact card, and `addressLocality: "Mumbai"` in JSON-LD). The
+  more specific locality and PIN were removed. Google search results can also
+  draw location from other profiles (LinkedIn, etc.) and cached snippets, so
+  update those and allow time for recrawling after deploying.
 - **CGPA:** the site lists **8.3**; the supplied resume lists **8.01** —
   confirm which is correct before interviews.
 - **TCS iON certification:** the month/year is missing and the Drive credential

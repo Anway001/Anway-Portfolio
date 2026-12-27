@@ -15,7 +15,7 @@ const meta = [
   { value: "2026", label: "B.E. Computer Engineering" },
   { value: "04", label: "Projects built end to end" },
   { value: "200+", label: "LeetCode problems solved" },
-  { value: "Virar, Maharashtra, India", label: "Based in" },
+  { value: profile.location, label: "Based in" },
 ];
 
 const codeLines: Array<{ text: string; tone: string }> = [
