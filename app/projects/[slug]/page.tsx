@@ -167,7 +167,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
   return (
     <>
       <Navbar linkPrefix="/" />
-      <main id="main" className="pt-16">
+      <main id="main" className="pt-16 [overflow-wrap:anywhere]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -379,7 +379,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-800 text-accent">
                     <Lightbulb size={16} aria-hidden="true" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-base font-semibold leading-snug text-paper">
                       {decision.title}
                     </h3>

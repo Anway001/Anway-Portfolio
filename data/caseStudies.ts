@@ -143,19 +143,19 @@ export const caseStudies: Record<ProjectSlug, CaseStudy> = {
   educompanion: {
     metaTitle: "EduCompanion — AI Learning Platform Case Study | Anway Kharsamble",
     metaDescription:
-      "Inside EduCompanion, an academic AI learning platform that turns PDFs, notes and YouTube content into simplified summaries, podcasts and educational visuals.",
+      "Inside EduCompanion: a JWT-secured Flask and MongoDB API and a podcast pipeline that turns PDFs into summaries, LLM scripts and multi-voice audio with OCR fallback.",
     tagline: "AI-Powered Multimodal Learning System",
     summary:
-      "An academic full-stack project that turns study material — PDFs, notes, scanned pages and YouTube videos — into simplified notes, podcast-style audio and visual learning aids.",
+      "An academic full-stack project built around a JWT-secured Flask API and a podcast pipeline that turns PDFs, image-based notes and YouTube content into summaries, conversational audio and visual learning aids.",
     problem:
-      "Study material is often locked in dense PDFs, scanned notes or long videos. It is slow to revise and rarely available in the format a student needs at that moment, whether that is a short summary, listenable audio or a visual explanation. Students need one place that converts the same content into several accessible formats.",
+      "Study material is often locked in dense PDFs, scanned pages or long videos, and some PDFs contain no text layer at all. Students need one place that authenticates them, keeps their generated material private, and converts the same content into formats they can revise from — summaries, listenable audio or visual explanations.",
     solution:
-      "EduCompanion pairs a Flask REST backend with a React frontend. Users sign in, upload documents or share a YouTube link, and choose a learning mode: simplified summaries, podcast audio, educational visuals, chat assistance or text-to-animation explainers. The backend runs OCR, NLP summarization, a local Ollama LLM, text-to-speech and visual generation, then returns generated artifacts to the UI and stores saved results in MongoDB.",
+      "EduCompanion pairs a React 19 client with a Flask REST API backed by MongoDB. Flask-JWT-Extended protects the account and generation routes, bcrypt hashes passwords, and saved podcasts are stored per user. The podcast pipeline extracts text from an uploaded PDF (falling back to OCR when a PDF has no text layer), condenses it with DistilBART, asks a local Ollama model for a HOST/GUEST script, then synthesises each line with two distinct voices and assembles an MP3. Separate blueprints add summaries, visuals, chat and text-to-animation.",
     architecture: [
       {
         title: "React client",
         detail:
-          "A single-page React 19 client with authentication, document and YouTube input, and feature views for podcasts, summaries, visuals, chat and text-to-animation.",
+          "A single-page React 19 client with sign-up/login, JWT-authenticated requests, document and YouTube input, and views for podcasts, summaries, visuals, chat and text-to-animation.",
       },
       {
         title: "Flask API",
@@ -165,83 +165,93 @@ export const caseStudies: Record<ProjectSlug, CaseStudy> = {
       {
         title: "Authentication and data",
         detail:
-          "Flask-JWT-Extended issues access tokens, bcrypt hashes passwords, and PyMongo stores users plus saved podcasts and videos in MongoDB.",
+          "Flask-JWT-Extended issues access tokens whose identity is the user's id, and @jwt_required() guards the podcast and account routes. bcrypt hashes passwords, and PyMongo stores users plus saved podcasts and videos in MongoDB, scoped by user id.",
       },
       {
-        title: "Content extraction",
+        title: "Extraction with OCR fallback",
         detail:
-          "PDFs are read with PyMuPDF/PyPDF2, scanned or handwritten pages go through EasyOCR (with pytesseract also used), and YouTube transcripts are pulled for video content.",
+          "PDFs are read first with PyPDF2. If no text comes back (scanned or image-only pages), PyMuPDF renders each page at 150 DPI and EasyOCR reads it. TXT notes and YouTube transcripts take their own paths; pytesseract is also used in the summarizer and visuals modules.",
       },
       {
-        title: "AI generation",
+        title: "Podcast pipeline",
         detail:
-          "A DistilBART summarization pipeline condenses long text, a local Ollama model simplifies notes and powers chat, and pyttsx3 with pydub assembles narration and podcast audio.",
+          "Extracted text is summarised with DistilBART (skipped below 60 words), turned into a HOST:/GUEST: dialogue by a local Ollama model, parsed line by line, synthesised with pyttsx3 using two distinct voices, and joined with pydub into a 192 kbps MP3.",
       },
       {
-        title: "Visual pipeline",
+        title: "Summaries, visuals and animation",
         detail:
-          "The text-to-animation module analyses concepts, generates diagrams and animations, and renders MP4 educational visuals that are served from the generated output directory.",
+          "A DistilBART summarisation handler, a visuals generator and the text-to-animation module analyse concepts and render images and MP4 explainers that are served back to the client.",
       },
     ],
     decisions: [
       {
-        title: "A Flask blueprint per learning mode",
+        title: "JWT-protected routes bound to the user's identity",
         detail:
-          "Each capability lives behind its own blueprint and prefix, keeping routes, controllers and models isolated as the feature set expanded.",
+          "Login signs an access token with the MongoDB user id as its identity. @jwt_required() guards podcast generation, saving and listing, and get_jwt_identity() is used to store and query saved podcasts, so one user cannot list another user's material.",
       },
       {
-        title: "Local models loaded once and reused",
+        title: "Try direct extraction first, fall back to OCR",
         detail:
-          "Ollama, the summarization pipeline and the OCR reader are initialised once per process and reused across requests, avoiding external inference costs for the core features.",
+          "Digital PDFs keep the fast PyPDF2 path. Only when that returns nothing does the pipeline render pages to images and run EasyOCR, which fixed empty results on scanned or image-based uploads. Rendering at 150 DPI keeps CPU OCR practical.",
       },
       {
-        title: "Hybrid text extraction",
+        title: "Summarise before scripting",
         detail:
-          "Digital PDFs use direct text extraction, while image-only or handwritten material falls back to OCR, so the same pipeline handles different kinds of course material.",
+          "Long notes are compressed with DistilBART (input truncated to 3,000 characters, 50–200 token summary) before the LLM sees them, keeping prompts small and the podcast grounded in the main points. Very short notes skip straight to scripting.",
       },
       {
-        title: "Token-based auth for a decoupled SPA",
+        title: "Model fallback chain for script generation",
         detail:
-          "Flask-JWT-Extended keeps the React client stateless against the API, and bcrypt keeps stored passwords one-way hashed.",
+          "The script step tries llama3, then qwen2:1.5b, then tinyllama through Ollama, pulling a model automatically if it is missing and moving to the next one if generation fails. The prompt asks strictly for HOST:/GUEST: lines and scales target length (short, medium, long) to roughly 400, 900 or 2,000 words.",
       },
       {
-        title: "Persist generated media metadata",
+        title: "Isolate every TTS line in its own process",
         detail:
-          "Saved podcasts and videos are stored as MongoDB documents, giving users a history of generated learning artifacts instead of one-off downloads.",
+          "Each dialogue line is synthesised by a pyttsx3 worker in a separate multiprocessing.Process with a 60-second timeout, so one stalled line cannot block the whole request. Segments are loaded with pydub, separated by 800 ms pauses and exported as one MP3.",
+      },
+      {
+        title: "Initialise heavy models once",
+        detail:
+          "The EasyOCR reader, DistilBART pipeline and the host/guest voice selection are set up once at process start and reused across requests, avoiding repeated model loading on every upload.",
       },
     ],
     challenges: [
       {
         challenge:
-          "Course material arrives as digital PDFs, scans and handwritten notes that a single extractor handles poorly.",
-        fix: "Combined direct PDF text extraction with an OCR path (EasyOCR and pytesseract) before summarization or podcast generation.",
+          "Uploading a scanned or image-based PDF returned no text, so summarisation, scripting and audio generation failed downstream.",
+        fix: "The extractor now checks whether direct PDF text extraction produced anything and, if not, renders each page with PyMuPDF and reads it with EasyOCR before continuing the pipeline.",
       },
       {
         challenge:
-          "Loading transformer and OCR models is slow and memory-heavy.",
-        fix: "Initialised the OCR reader and summarization pipeline once at process start and shared them across requests, trading cold-start time for predictable per-request latency.",
+          "Raw study material is long and unstructured; passing it whole to the LLM risked oversized prompts and unfocused scripts.",
+        fix: "Condensed the extracted text with DistilBART first, truncating the input to fit the model's token limit and skipping summarisation for short notes, then generated a script sized to the requested short, medium or long length.",
       },
       {
         challenge:
-          "Long study documents are too large and slow to feed directly into LLM and speech stages.",
-        fix: "Ran the DistilBART summarization pipeline over the extracted text to compress long material before the local LLM and text-to-speech steps.",
+          "A single Ollama model may not be installed or may fail mid-run, and generated text does not always follow the dialogue format.",
+        fix: "Tried an ordered list of Ollama models with automatic pull on a 404 and fallthrough to the next model, instructed the model to emit only HOST:/GUEST: lines, and parsed the output with a regex that ignores formatting noise and drops empty turns.",
       },
       {
         challenge:
-          "Text, MP3, MP4 and image outputs each need different handling without tangling the API.",
-        fix: "Separated podcasts, summaries, visuals, chat and text-to-animation into dedicated blueprints, with generated files written to a dedicated output directory.",
+          "Two-voice audio had to sound like a conversation while staying reliable on CPU, where speech synthesis can hang.",
+        fix: "Selected two distinct English voices at startup, ran each line in its own worker process with a hard timeout, cleaned up temporary WAV files, and concatenated the segments with pauses into a single 192 kbps MP3.",
+      },
+      {
+        challenge:
+          "Generated podcasts are personal to an account and must survive after the request ends when the user saves them.",
+        fix: "Protected generation, save and list endpoints with JWT, moved saved files to a permanent saved_podcasts folder named with the user id and timestamp, stored metadata in MongoDB, and filtered listings by the JWT identity.",
       },
     ],
     contribution: [
-      "Built the Flask REST API with JWT authentication and MongoDB persistence, and the React interface for the learning modules.",
-      "Implemented the podcast pipeline: document extraction, OCR, summarization, Ollama-based scripting, text-to-speech and audio assembly.",
-      "Worked on the text-to-animation and educational visual pipeline that produces MP4 and image learning artifacts.",
+      "Built the Flask REST API and MongoDB data layer: sign-up and login, bcrypt password hashing, Flask-JWT-Extended access tokens, @jwt_required() protection and per-user saved podcasts.",
+      "Owned the complete podcast pipeline: PDF/TXT extraction, OCR fallback for image-based PDFs (PyMuPDF + EasyOCR), DistilBART summarisation, Ollama HOST/GUEST script generation with model fallback, script parsing, and multi-voice TTS assembled into an MP3 with pyttsx3 and pydub.",
+      "Implemented the remaining learning modules — summaries, visuals, chat and text-to-animation — and the React client views that call them.",
       "Developed the project as part of my academic work and published the source code.",
     ],
     technologyGroups: [
       {
-        label: "Application",
-        items: ["Python", "Flask", "React", "MongoDB", "JWT", "bcrypt"],
+        label: "Application & auth",
+        items: ["Python", "Flask", "Flask-JWT-Extended", "React", "MongoDB", "JWT", "bcrypt"],
       },
       {
         label: "Extraction & NLP",
@@ -249,7 +259,7 @@ export const caseStudies: Record<ProjectSlug, CaseStudy> = {
       },
       {
         label: "Generation",
-        items: ["Ollama (local LLM)", "pyttsx3", "pydub", "Text-to-animation pipeline"],
+        items: ["Ollama (llama3 / qwen2 / tinyllama)", "pyttsx3", "pydub", "Text-to-animation pipeline"],
       },
     ],
   },
@@ -376,56 +386,71 @@ export const caseStudies: Record<ProjectSlug, CaseStudy> = {
   indianmademart: {
     metaTitle: "IndianMadeMart — MERN E-commerce Case Study | Anway Kharsamble",
     metaDescription:
-      "A MERN e-commerce marketplace for Indian artisans: product catalog, admin dashboard, cart and order flows, role-based access, REST APIs and image uploads.",
+      "How I built the complete backend and frontend integration for IndianMadeMart: Express REST APIs, JWT auth, bcrypt, Joi validation, MongoDB connectivity, image uploads and CORS for Vercel and Render.",
     tagline: "E-commerce Marketplace",
     summary:
-      "A MERN e-commerce marketplace that helps local artisans and small businesses showcase and sell products online, with a shopper storefront and an admin dashboard.",
+      "A MERN e-commerce marketplace that helps local artisans and small businesses showcase and sell products online, with a shopper storefront and an admin dashboard — I built the complete backend and wired it into the React client.",
     problem:
-      "Small artisans and local businesses often sell through social feeds and direct messages, without a structured catalog, product images or a shared order flow. They need an approachable storefront that is simple for shoppers and manageable for administrators.",
+      "Small artisans and local businesses often sell through social feeds and direct messages, without a structured catalog, product images or a dependable account system. The storefront and dashboard also run as a separate Vercel deployment from the API, so authentication, data access and media had to work reliably across origins.",
     solution:
-      "IndianMadeMart is a MERN application: a React and Vite storefront plus admin dashboard talking to an Express and MongoDB REST API. Shoppers create accounts, browse products by category, add items to a cart and place orders, while administrators manage products and customers from a dedicated dashboard. The API handles JWT auth with bcrypt hashing, Joi request validation, Multer image uploads and CORS rules for the deployed frontend.",
+      "IndianMadeMart is a MERN application: a React and Vite storefront plus admin dashboard talking to an Express and MongoDB REST API. I built the complete backend and its integration with the frontend: JWT-based sign-up and login with bcrypt hashing, Joi request validation, token-verified protected routes, product and category endpoints, Multer image uploads, cart and order models, and an explicit CORS allowlist. The React client reaches the API through a single configurable base URL.",
     architecture: [
       {
         title: "React + Vite client",
         detail:
-          "Shopper pages cover the home page, products, category collections, sign-up/login, profile and cart, alongside admin screens for products and customers.",
+          "Shopper pages cover the home page, products, category collections, sign-up/login, profile and cart, alongside admin screens for products and customers. Axios and fetch calls are built from one VITE_API_BASE_URL, and product image URLs are resolved against the same API base.",
       },
       {
         title: "Express REST API",
         detail:
-          "Routers are mounted for /auth, /product, /fashion, /user, /profile and /cart, returning JSON consumed by the client with Axios.",
+          "Routers are mounted for /auth, /product, /fashion, /user, /profile and /cart, with JSON body parsing and a single CORS configuration applied before the routes.",
       },
       {
-        title: "Auth and roles",
+        title: "Authentication and authorization",
         detail:
-          "Passwords are hashed with bcrypt, JWTs are signed with a 24-hour expiry, and bearer tokens are verified by middleware on protected account routes. Admin tools are separated from the shopper flows in the client.",
+          "Joi middleware validates sign-up and login payloads, bcrypt hashes passwords, and a successful login returns a JWT signed with the user id and email. VerifyToken strips the Bearer prefix, verifies the token, loads the user without the password field and attaches the identity to req.user for protected routes such as profile reads and updates.",
       },
       {
-        title: "Data models",
+        title: "MongoDB data layer",
         detail:
-          "Mongoose schemas cover users, products, cart entries linked by ObjectId references, and orders with snapshot fields for historical accuracy.",
+          "Mongoose models cover users, products, cart entries linked by ObjectId references, and orders with snapshot fields. A shared connection module reads MONGODB_URI from the environment and logs connect, error and disconnect events.",
       },
       {
         title: "Product media",
         detail:
-          "Multer disk storage writes product images to ImagesBackend and stores relative paths on the product document, while Express serves the folder as static files.",
+          "Multer disk storage writes product images to ImagesBackend, the product document stores a relative /ImagesBackend/... path, and Express serves that folder as static files.",
       },
       {
-        title: "Validation and CORS",
+        title: "Frontend integration",
         detail:
-          "Joi schemas validate sign-up and login payloads, and CORS allowlists the Vercel frontend and local development origin with credentials and explicit methods.",
+          "Sign-up and login forms call /auth/signup and /auth/login and store the returned token and user for session state. Admin product creation posts multipart form data with the image, product and category pages read from their API routes, and the login form and product lists use the same API base URL.",
       },
     ],
     decisions: [
       {
-        title: "Stateless JWT sessions",
+        title: "Stateless JWT sessions with a 24-hour expiry",
         detail:
-          "Token-based auth suits the split deployment (Vercel frontend, Render backend) without server-side session storage, and tokens expire after 24 hours.",
+          "Token-based auth suits the split deployment (Vercel frontend, Render backend) without server-side session storage. The token carries the user id and email, and protected routes resolve the current user from it instead of trusting client-supplied ids.",
       },
       {
-        title: "Validate early and hash passwords",
+        title: "Validate early, hash passwords, never return them",
         detail:
-          "Joi middleware rejects malformed sign-up and login requests before controllers run, and bcrypt hashes passwords before they reach MongoDB. Profile reads exclude the password field.",
+          "Joi middleware rejects malformed sign-up and login requests before controllers run. Passwords are hashed with bcrypt (10 salt rounds) and never stored or returned in plain text; the token middleware and profile queries exclude the password field.",
+      },
+      {
+        title: "One environment-driven API base URL for the whole client",
+        detail:
+          "Every Axios and fetch call reads VITE_API_BASE_URL, so switching between a local backend and the Render deployment is a single environment change. Image paths stored by the API are prefixed with the same base in the client.",
+      },
+      {
+        title: "Explicit CORS allowlist with credentials",
+        detail:
+          "The API accepts browser requests only from the deployed Vercel frontend and the local Vite origin, with credentials enabled and GET/POST/PUT/DELETE/OPTIONS declared, plus global OPTIONS preflight handling.",
+      },
+      {
+        title: "Centralised database connection via environment",
+        detail:
+          "Mongoose connects once from MONGODB_URI rather than hard-coding a local database, which is what allows the same backend code to run locally and on Render against MongoDB Atlas.",
       },
       {
         title: "Keep image handling simple for the MVP",
@@ -433,56 +458,53 @@ export const caseStudies: Record<ProjectSlug, CaseStudy> = {
           "Multer disk storage with static serving avoided third-party storage accounts early on. The trade-off is that production uploads need persistent disk storage, which is a clear next step.",
       },
       {
-        title: "Reference product data from the cart",
+        title: "Reference products from cart, snapshot them on order",
         detail:
-          "Cart entries store user and product ObjectIds so product details stay normalised in the catalog rather than duplicated per cart row.",
-      },
-      {
-        title: "Explicit CORS allowlist",
-        detail:
-          "The API accepts requests only from the deployed frontend and local development origin, with credentials enabled and preflight methods declared.",
-      },
-      {
-        title: "Category-scoped routes",
-        detail:
-          "Products carry a prod_category field, and category routes such as /fashion query by category so category collections stay server-driven.",
+          "Cart entries store user and product ObjectIds so catalog data stays normalised. Orders keep snapshot fields (name, price, quantity, image, category, shipping) so historical orders do not change when a product is edited.",
       },
     ],
     challenges: [
       {
         challenge:
-          "Frontend and API are deployed on different origins (Vercel and Render).",
-        fix: "Added a CORS allowlist for the production frontend and localhost, declared GET/POST/PUT/DELETE/OPTIONS, enabled credentials and handled preflight OPTIONS requests.",
+          "The frontend and API are deployed on different origins (Vercel and Render), so browser requests and preflight checks can be blocked.",
+        fix: "Configured a CORS allowlist for the production frontend and localhost with credentials and all needed methods, handled OPTIONS preflights, and pointed the client at the API through VITE_API_BASE_URL.",
       },
       {
         challenge:
-          "Product images uploaded from the admin dashboard need to be reachable by the React client.",
-        fix: "Multer saves files under ImagesBackend, the product document stores a relative /ImagesBackend/... path, and Express exposes the folder as static files.",
+          "Account endpoints must reject weak or malformed input, resist duplicate accounts and never leak password hashes.",
+        fix: "Added Joi schemas for sign-up and login, checked for an existing email before creating a user, hashed passwords with bcrypt, returned a generic error on failed login, and excluded the password field from token lookups and profile responses.",
       },
       {
         challenge:
-          "Account endpoints must reject weak or malformed input and never expose password hashes.",
-        fix: "Added Joi validation rules for name, email and password, bcrypt hashing, token verification on protected routes and password exclusion on profile queries.",
+          "Protected requests need the server to establish who the user is rather than trusting a user id sent by the client.",
+        fix: "Built VerifyToken to require an Authorization: Bearer token, verify its signature, load the matching user from MongoDB and attach it to req.user, so protected handlers read identity from the verified request.",
+      },
+      {
+        challenge:
+          "Product images uploaded from the admin dashboard need to be reachable by the React client on another origin.",
+        fix: "Multer saves files under ImagesBackend, the product document stores a relative /ImagesBackend/... path, Express exposes the folder as static files, and the client prefixes it with the API base URL when rendering.",
       },
       {
         challenge:
           "Cart and order records must stay consistent with a changing product catalog.",
-        fix: "Modeled cart entries with ObjectId references to users and products, and stored order snapshots (name, price, quantity, image, category, shipping) so historical orders do not change when a product is edited.",
+        fix: "Modeled cart entries with ObjectId references to users and products, and stored order snapshots so historical orders keep the price and product details from the time of purchase.",
       },
     ],
     contribution: [
-      "Built the MERN application: React and Vite storefront, admin dashboard screens and the Express and MongoDB REST API.",
-      "Implemented sign-up and login with bcrypt and JWT, Joi validation, protected profile routes, product CRUD with Multer image uploads, category routes and cart/order models.",
-      "Configured CORS for the split Vercel and Render deployment and published the project source.",
+      "Built the complete backend and integrated it with the React frontend.",
+      "Developed the Express REST API and MongoDB data layer: user, product, cart and order models, the environment-based database connection, and routers for auth, products, category listings, users, profile and cart.",
+      "Implemented authentication and authorization: Joi request validation, bcrypt password hashing, 24-hour JWT issuance, bearer-token verification middleware that loads the current user, and password-free profile responses.",
+      "Connected the React storefront and admin screens to the API through VITE_API_BASE_URL — sign-up/login and session token handling, product and category listings, product creation with image upload, and image URLs.",
+      "Configured CORS and preflight handling for the Vercel frontend and Render backend, added Multer uploads with static serving, and published the project source.",
     ],
     technologyGroups: [
       {
         label: "Frontend",
-        items: ["React", "Vite", "Axios"],
+        items: ["React", "Vite", "Axios", "React Router"],
       },
       {
         label: "Backend",
-        items: ["Node.js", "Express.js", "JWT", "bcrypt", "Joi", "Multer", "CORS"],
+        items: ["Node.js", "Express.js", "JWT (jsonwebtoken)", "bcrypt", "Joi", "Multer", "CORS"],
       },
       {
         label: "Data & media",

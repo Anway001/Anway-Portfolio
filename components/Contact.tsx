@@ -102,33 +102,18 @@ export default function Contact() {
               </a>
             </div>
 
-            {/* Two resume variants, grouped so the primary download stays obvious. */}
-            <div className="mt-6 rounded-xl border border-line bg-ink-850/70 p-4">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-faint">
-                Resumes
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                <a
-                  href={profile.resumePath}
-                  download="anway-kharsamble-resume.pdf"
-                  className="inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800 px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:border-accent hover:text-accent-soft"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  Download Resume
-                  <span className="font-mono text-[11px] font-normal text-faint">
-                    AI &amp; Backend · PDF
-                  </span>
-                </a>
-                <a
-                  href={profile.resumeWebPath}
-                  download="anway-kharsamble-web-dev-resume.pdf"
-                  className="inline-flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  Web Dev Resume
-                  <span className="font-mono text-[11px] font-normal text-faint">PDF</span>
-                </a>
-              </div>
+            <div className="mt-6">
+              <a
+                href={profile.resumePath}
+                download="anway-kharsamble-resume.pdf"
+                className="inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800 px-5 py-3 text-sm font-medium text-paper transition-colors hover:border-accent hover:text-accent-soft"
+              >
+                <Download size={16} aria-hidden="true" />
+                Download Resume
+                <span className="font-mono text-[11px] font-normal text-faint">
+                  PDF
+                </span>
+              </a>
             </div>
           </Reveal>
 

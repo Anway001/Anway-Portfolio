@@ -27,10 +27,8 @@ export const profile = {
   leetcode: "https://leetcode.com/u/anwaykharsamble/" as string | null,
   /** Hidden until a public, shareable Naukri profile URL is available. */
   naukri: null as string | null,
-  /** Default resume download (AI & backend focused version). */
+  /** Single resume PDF (currently the owner-supplied `resume_anway.pdf`). */
   resumePath: "/resume/anway-kharsamble-resume.pdf",
-  /** Alternative web-dev resume, offered in the Contact section. */
-  resumeWebPath: "/resume/anway-kharsamble-web-dev-resume.pdf",
 } as const;
 
 export const navItems = [
@@ -168,7 +166,7 @@ export const projects: Project[] = [
     name: "EduCompanion",
     title: "EduCompanion – AI-Powered Multimodal Learning System",
     description:
-      "An academic AI learning platform that turns PDFs, notes, scanned pages and YouTube content into simplified summaries, podcast-style audio, and visual explanations.",
+      "An academic AI learning platform with a JWT-secured Flask API and a PDF-to-podcast pipeline (OCR, summarization, LLM scripting, multi-voice TTS), plus summaries and visual explainers.",
     category: "ai",
     categoryLabel: "AI & Machine Learning",
     technologies: [
@@ -182,14 +180,15 @@ export const projects: Project[] = [
       "Transformers",
       "Ollama",
       "pyttsx3",
+      "pydub",
     ],
     features: [
-      "PDF text extraction and OCR for scanned or handwritten notes",
-      "Note simplification with a local Ollama LLM",
-      "NLP summarization with a DistilBART pipeline",
-      "Podcast-style audio generation from study material",
-      "Educational visuals and text-to-animation MP4 output",
-      "JWT accounts and saved podcasts / videos in MongoDB",
+      "JWT authentication, bcrypt hashing and per-user saved podcasts in MongoDB",
+      "PDF text extraction with OCR fallback for scanned or image-based pages",
+      "DistilBART summarization into length-controlled Ollama HOST/GUEST scripts",
+      "Multi-voice podcast audio with per-line TTS workers and pydub assembly",
+      "Note simplification, visuals and text-to-animation explainers",
+      "Flask blueprints per learning mode with a React 19 client",
     ],
     image: "/images/projects/educompanion.jpg",
     imageAlt:
@@ -242,28 +241,28 @@ export const projects: Project[] = [
     name: "IndianMadeMart",
     title: "IndianMadeMart – E-commerce Marketplace",
     description:
-      "A MERN e-commerce marketplace that helps local artisans and small businesses showcase and sell products online, with a shopper storefront and admin dashboard.",
+      "A MERN e-commerce marketplace where I built the complete backend and frontend integration: Express REST APIs, JWT auth, MongoDB models, image uploads and a React storefront with admin screens.",
     category: "fullstack",
     categoryLabel: "Backend & Full-Stack Development",
     technologies: [
-      "React",
-      "Vite",
       "Node.js",
       "Express.js",
       "MongoDB",
       "Mongoose",
       "JWT",
+      "bcrypt",
       "Joi",
       "Multer",
-      "bcrypt",
+      "React",
+      "Vite",
     ],
     features: [
-      "User sign-up and login with JWT auth and bcrypt hashing",
-      "Role-separated shopper storefront and admin dashboard",
-      "Product catalog with category-based routes",
-      "Product management with Multer image uploads",
-      "Cart and order data models backed by MongoDB",
-      "Joi request validation and allowlisted CORS",
+      "Complete Express REST API and MongoDB data layer with env-based connectivity",
+      "JWT sign-up/login, bcrypt hashing, Joi validation and token-verified routes",
+      "React storefront and admin screens integrated through one API base URL",
+      "Product catalog with category routes and Multer image uploads",
+      "Cart and order models with ObjectId references and order snapshots",
+      "Explicit CORS allowlist and preflight handling for Vercel + Render",
     ],
     image: "/images/projects/indianmademart.jpg",
     imageAlt:
